@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestedTwisted - Multi-Agent AI Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.1/flowbite.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.8.1/flowbite.min.css" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg shadow-xl">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                        FestedTwisted
+                    </h1>
+                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full">Multi-Agent</span>
+                </div>
+                <div class="text-sm text-white/80">
+                    Configure API keys below to enable multi-agent responses
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-6">
+        <!-- API Configuration Section -->
+        <div class="glass-effect rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i data-lucide="key" class="w-5 h-5 mr-2"></i>
+                API Configuration
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Claude API -->
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 rounded-full bg-blue-500"></div>
+                        <label class="font-medium text-blue-400">Claude API Key</label>
+                        <div id="claudeStatus" class="w-2 h-2 rounded-full bg-red-500"></div>
+                    </div>
+                    <input type="password" id="claudeKey" placeholder="sk-ant-api..." 
+                           class="w-full bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                           onchange="validateAPIKey('claude')">
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="claudeEnabled" class="rounded bg-gray-700 border-gray-600" onchange="toggleAI('claude')">
+                        <label for="claudeEnabled" class="text-sm text-gray-400">Enable Claude responses</label>
+                    </div>
+                </div>
+
+                <!-- OpenAI API -->
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 rounded-full bg-green-500"></div>
+                        <label class="font-medium text-green-400">OpenAI API Key</label>
+                        <div id="openaiStatus" class="w-2 h-2 rounded-full bg-red-500"></div>
+                    </div>
+                    <input type="password" id="openaiKey" placeholder="sk-..." 
+                           class="w-full bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                           onchange="validateAPIKey('openai')">
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="openaiEnabled" class="rounded bg-gray-700 border-gray-600" onchange="toggleAI('openai')">
+                        <label for="openaiEnabled" class="text-sm text-gray-400">Enable GPT-4 responses</label>
+                    </div>
+                </div>
+
+                <!-- Gemini API -->
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 rounded-full bg-purple-500"></div>
+                        <label class="font-medium text-purple-400">Gemini API Key</label>
+                        <div id="geminiStatus" class="w-2 h-2 rounded-full bg-red-500"></div>
+                    </div>
+                    <input type="password" id="geminiKey" placeholder="AIza..." 
+                           class="w-full bg-gray-800/50 border border-gray-600 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                           onchange="validateAPIKey('gemini')">
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="geminiEnabled" class="rounded bg-gray-700 border-gray-600" onchange="toggleAI('gemini')">
+                        <label for="geminiEnabled" class="text-sm text-gray-400">Enable Gemini responses</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-6">
+            <!-- Chat Area -->
+            <div class="flex-1 glass-effect rounded-2xl flex flex-col overflow-hidden" style="height: 70vh;">
+                <!-- Chat Header -->
+                <div class="border-b border-gray-700/50 p-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <h2 class="text-lg font-semibold">Multi-Agent Chat</h2>
+                            <div class="flex items-center space-x-2">
+                                <div id="enabledAIs" class="flex space-x-1">
+                                    <!-- Enabled AI indicators will be populated here -->
+                                </div>
+                                <span id="activeCount" class="text-sm text-gray-400">0 AIs active</span>
+                            </div>
+                        </div>
+                        <button onclick="clearChat()" class="text-gray-400 hover:text-white transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 mx-auto mb-4 glass-effect rounded-full flex items-center justify-center">
+                            <i data-lucide="users" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        <p class="text-gray-400 text-lg">Start a multi-agent conversation</p>
+                        <p class="text-gray-500 text-sm mt-2">Enable AIs above and ask a question to get multiple perspectives</p>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="border-t border-gray-700/50 p-4">
+                    <div class="flex space-x-4">
+                        <div class="flex-1">
+                            <textarea id="messageInput" placeholder="Ask all enabled AIs a question..." 
+                                    class="w-full bg-gray-800/50 border border-gray-600 rounded-xl px-4 py-3 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                    rows="2"></textarea>
+                        </div>
+                        <button onclick="sendToAllAIs()" id="sendButton" 
+                                class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-500">
+                        This will send your message to all enabled AIs simultaneously
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Status Panel -->
+            <div class="w-80 glass-effect rounded-2xl p-4">
+                <h3 class="font-semibold mb-4">AI Status</h3>
+                <div class="space-y-3">
+                    <div id="claudePanel" class="p-3 rounded-lg bg-gray-800/30 border border-gray-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                                <span class="font-medium">Claude Sonnet</span>
+                            </div>
+                            <span id="claudeStatusText" class="text-xs text-red-400">Not configured</span>
+                        </div>
+                        <div class="text-xs text-gray-400">Anthropic's AI Assistant</div>
+                    </div>
+
+                    <div id="openaiPanel" class="p-3 rounded-lg bg-gray-800/30 border border-gray-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                <span class="font-medium">GPT-4</span>
+                            </div>
+                            <span id="openaiStatusText" class="text-xs text-red-400">Not configured</span>
+                        </div>
+                        <div class="text-xs text-gray-400">OpenAI's Language Model</div>
+                    </div>
+
+                    <div id="geminiPanel" class="p-3 rounded-lg bg-gray-800/30 border border-gray-700">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+                                <span class="font-medium">Gemini Pro</span>
+                            </div>
+                            <span id="geminiStatusText" class="text-xs text-red-400">Not configured</span>
+                        </div>
+                        <div class="text-xs text-gray-400">Google's AI Model</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
+                    <div class="text-sm font-medium text-blue-400 mb-1">Multi-Agent Mode</div>
+                    <div class="text-xs text-gray-400">Get responses from multiple AIs simultaneously for comprehensive insights</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script src="script.js"></script>
+</body>
+</html>
